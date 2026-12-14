@@ -1,126 +1,74 @@
 package ifpb.edu.br.main.controller;
 
-import ifpb.edu.br.main.dao.Serializador;
-import ifpb.edu.br.main.model.Disciplina;
+import ifpb.edu.br.main.dao.RepositorioDados;
 import ifpb.edu.br.main.model.Professor;
-import ifpb.edu.br.main.view.BlocoDeHorario;
-import ifpb.edu.br.main.view.CalendarioSemanal;
-import ifpb.edu.br.main.view.InfoBloco;
+import ifpb.edu.br.main.service.RegraNegocioException;
+import ifpb.edu.br.main.service.ServicoAgenda;
+import ifpb.edu.br.main.service.ServicoAutenticacao;
+import ifpb.edu.br.main.service.ServicoCadastros;
 
-import java.io.Serializable;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.nio.file.Path;
+import java.time.Clock;
 
-public class Controlador implements Serializable {
-    private Dados dados;
-    private Serializador serializador;
-    private static Controlador instancia;
-    private Professor usuarioLogado;
-    private BlocoDeHorario blocoDeHorario;
-    private CalendarioSemanal calendario;
-    private InfoBloco infoBloco;
+public class Controlador {
+    private final RepositorioDados repositorio;
+    private final ServicoAutenticacao autenticacao;
+    private final ServicoAgenda agenda;
+    private final ServicoCadastros cadastros;
+    private String matriculaLogada;
 
-    private Controlador() {
-        calendario = new CalendarioSemanal();
-        serializador = new Serializador();
-        dados = serializador.getDados();
+    public Controlador(RepositorioDados repositorio, Clock relogio) {
+        this.repositorio = repositorio;
+        this.autenticacao = new ServicoAutenticacao(repositorio);
+        this.agenda = new ServicoAgenda(repositorio, relogio);
+        this.cadastros = new ServicoCadastros(repositorio, relogio);
     }
 
-    public static Controlador getInstance() {
-        if (instancia == null) {
-            System.out.println("Criando nova instancia..." + new Date());
-            instancia = new Controlador();
+    public Professor entrar(String matricula, String senha) {
+        Professor professor = autenticacao.autenticar(matricula, senha);
+        matriculaLogada = professor.getMatricula();
+        return professor;
+    }
+
+    public Professor cadastrarEEntrar(String nome, String matricula, String senha, String confirmacao) {
+        Professor professor = autenticacao.cadastrar(nome, matricula, senha, confirmacao);
+        matriculaLogada = professor.getMatricula();
+        return professor;
+    }
+
+    public void sair() {
+        matriculaLogada = null;
+    }
+
+    public Professor getUsuario() {
+        if (matriculaLogada == null) {
+            throw new RegraNegocioException("Faça login para continuar.");
         }
-        return instancia;
+        return repositorio.ler().professor(matriculaLogada)
+                .orElseThrow(() -> new RegraNegocioException("Usuário não encontrado."));
     }
 
-    public void addProfessor(Professor p) {
-        this.dados.getProfessoresList().add(p);
-        serializador.salvar();
+    public boolean isLogado() {
+        return matriculaLogada != null;
     }
 
-    public void addDisciplina(Disciplina d) {
-        this.dados.getDisciplinasList().add(d);
-        serializador.salvar();
+    public boolean atualizarSeMudou() {
+        return repositorio.atualizarSeMudou();
     }
 
-    public boolean validarLogin(String matricula, String senha) {
-        List<Professor> professoresAtualizados = dados.getProfessoresList();
-        Optional<Professor> resultado = professoresAtualizados.stream()
-                .filter(p -> p.getMatricula().equals(matricula) && p.getSenha().equals(senha))
-                .findFirst();
-
-        if (resultado.isPresent()) {
-            usuarioLogado = resultado.get();
-            return true;
-        }
-        return false;
+    public Path getArquivoDados() {
+        return repositorio.getArquivo();
     }
 
-    public boolean matriculaExistente(String matricula) {
-        return dados.getProfessoresList().stream()
-                .anyMatch(professor -> professor.getMatricula().equals(matricula));
+    public ServicoAutenticacao autenticacao() {
+        return autenticacao;
     }
 
-    public boolean login(String matricula, String senha) {
-        if (validarLogin(matricula, senha)) {
-            return true;
-        }
-        return false;
+    public ServicoAgenda agenda() {
+        return agenda;
     }
 
-    public Professor getUsuarioLogado() {
-        return usuarioLogado;
-    }
-
-    public List<Professor> getProfessores() {
-        return dados.getProfessoresList();
-    }
-
-    public void setProfessores(List<Professor> professores) {
-        this.dados.setProfessoresList(professores);
-        serializador.salvar();
-    }
-
-    public List<Disciplina> getDisciplinas() {
-        return dados.getDisciplinasList();
-    }
-
-    public void setDisciplinas(List<Disciplina> disciplinas) {
-        this.dados.setDisciplinasList(disciplinas);
-        serializador.salvar();
-    }
-
-    public CalendarioSemanal getCalendario() {
-        return calendario;
-    }
-
-    public void setCalendario(CalendarioSemanal calendario) {
-        this.calendario = calendario;
-        serializador.salvar();
-    }
-
-    public BlocoDeHorario getBlocoAtual() {
-        if (calendario == null) {
-            System.out.println("Calendário não inicializado.");
-            return null;
-        }
-        return calendario.getBlocoAtual();
-    }
-
-    public void inicializarInfoBloco() {
-        if (infoBloco == null) {
-            infoBloco = new InfoBloco();
-        }
-    }
-
-    public InfoBloco getInfoBloco(){
-        return infoBloco;
-    }
-
-    public void setInfoBloco(InfoBloco infoBloco){
-        this.infoBloco = infoBloco;
-        serializador.salvar();
+    public ServicoCadastros cadastros() {
+        return cadastros;
     }
 }
