@@ -1,31 +1,69 @@
 package ifpb.edu.br.main.model;
 
-import ifpb.edu.br.main.view.BlocoDeHorario;
+import java.util.Objects;
 
-import java.io.Serializable;
-import java.util.List;
+public class Laboratorio {
+    private final String id;
+    private String nome;
+    private String descricao;
+    private int capacidade;
+    private boolean ativo = true;
 
-public class Laboratorio implements Serializable {
-    private String id;
-    private List<BlocoDeHorario> blocosDeHorarios;
+    public Laboratorio(String id, String nome, String descricao, int capacidade) {
+        this.id = id;
+        this.nome = nome;
+        this.descricao = descricao;
+        this.capacidade = capacidade;
+    }
 
-    public String getId(){
+    public String getId() {
         return id;
     }
 
-    public List<BlocoDeHorario> getBlocosDeHorarios() {
-        return blocosDeHorarios;
+    public String getNome() {
+        return nome;
     }
 
-    public void setBlocosDeHorarios(List<BlocoDeHorario> blocosDeHorarios) {
-        this.blocosDeHorarios = blocosDeHorarios;
+    public void setNome(String nome) {
+        this.nome = nome;
     }
 
-    public boolean horarioDisponivel(int horario, int dia){
-        return blocosDeHorarios.get(0).getHorario(horario, dia);
+    public String getDescricao() {
+        return descricao;
     }
 
-    public void reservarHorario(int horario, int dia){
-        blocosDeHorarios.get(0).setHorario(horario, dia, true);
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public int getCapacidade() {
+        return capacidade;
+    }
+
+    public void setCapacidade(int capacidade) {
+        this.capacidade = capacidade;
+    }
+
+    public boolean isAtivo() {
+        return ativo;
+    }
+
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return this == o || (o instanceof Laboratorio outro && id.equals(outro.id));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
+    }
+
+    @Override
+    public String toString() {
+        return nome;
     }
 }

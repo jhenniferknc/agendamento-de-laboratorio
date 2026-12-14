@@ -1,21 +1,23 @@
 package ifpb.edu.br.main.model;
 
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Objects;
 
-public class Professor implements Serializable {
-    private String matricula;
+public class Professor {
+    private final String matricula;
     private String nome;
-    private String senha;
-    protected List<Disciplina> disciplinas;
+    private String senhaHash;
+    private Papel papel;
+    private boolean ativo = true;
 
-    public Professor(String matricula, String nome, String senha, List<Disciplina> disciplinas) {
+    public Professor(String matricula, String nome, String senhaHash, Papel papel) {
         this.matricula = matricula;
         this.nome = nome;
-        this.senha = senha;
-        this.disciplinas = disciplinas != null ? disciplinas : new ArrayList<>();
+        this.senhaHash = senhaHash;
+        this.papel = papel;
+    }
+
+    public String getMatricula() {
+        return matricula;
     }
 
     public String getNome() {
@@ -26,49 +28,51 @@ public class Professor implements Serializable {
         this.nome = nome;
     }
 
-    public String getMatricula(){
-        return matricula;
+    public String getNomeCurto() {
+        String[] partes = nome.trim().split("\\s+");
+        return partes.length <= 2 ? nome.trim() : partes[0] + " " + partes[partes.length - 1];
     }
 
-    public void setMatricula(String matricula) {
-        this.matricula = matricula;
+    public String getSenhaHash() {
+        return senhaHash;
     }
 
-    public List<Disciplina> getDisciplinas() {
-        return disciplinas;
+    public void setSenhaHash(String senhaHash) {
+        this.senhaHash = senhaHash;
     }
 
-    public void setDisciplinas(List<Disciplina> disciplinas) {
-        this.disciplinas = disciplinas;
+    public Papel getPapel() {
+        return papel;
     }
 
-    public String getSenha() {
-        return senha;
+    public void setPapel(Papel papel) {
+        this.papel = papel;
     }
 
-    public void setSenha(String senha) {
-        this.senha = senha;
+    public boolean isAdmin() {
+        return papel == Papel.ADMIN;
     }
 
-    @Override
-    public String toString() {
-        return getNome() + " " + getMatricula();
+    public boolean isAtivo() {
+        return ativo;
     }
 
-    public Object getLogin(){
-        return null;
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Professor professor)) return false;
-        return Objects.equals(getMatricula(), professor.getMatricula());
+        return this == o || (o instanceof Professor outro && matricula.equals(outro.matricula));
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getMatricula());
+        return Objects.hash(matricula);
+    }
+
+    @Override
+    public String toString() {
+        return nome;
     }
 }
-

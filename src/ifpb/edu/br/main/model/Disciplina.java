@@ -1,30 +1,55 @@
 package ifpb.edu.br.main.model;
 
-import java.io.Serializable;
+import java.util.Objects;
 
-public class Disciplina implements Serializable{
-    private String nomeDisciplina;
-    private Professor professor;
+public class Disciplina {
+    private final String id;
+    private String nome;
+    private final String professorMatricula;
+    private boolean ativa = true;
 
-    public Disciplina(String nome, Professor professor) {
-        this.nomeDisciplina = nome;
-        this.professor = professor;
+    public Disciplina(String id, String nome, String professorMatricula) {
+        this.id = id;
+        this.nome = nome;
+        this.professorMatricula = professorMatricula;
     }
 
-    public String getNomeDisciplina() { return nomeDisciplina; }
-
-    public Professor getProfessor() { return professor; }
-
-    public void setNomeDisciplina(String nomeDisciplina) {
-        this.nomeDisciplina = nomeDisciplina;
+    public String getId() {
+        return id;
     }
 
-    public void setProfessor(Professor professor) {
-        this.professor = professor;
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public String getProfessorMatricula() {
+        return professorMatricula;
+    }
+
+    public boolean isAtiva() {
+        return ativa;
+    }
+
+    public void setAtiva(boolean ativa) {
+        this.ativa = ativa;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        return this == o || (o instanceof Disciplina outra && id.equals(outra.id));
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 
     @Override
     public String toString() {
-        return nomeDisciplina;
+        return nome;
     }
 }
