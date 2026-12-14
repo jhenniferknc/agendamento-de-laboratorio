@@ -1,6 +1,6 @@
 # 📅 Agendamento de Laboratórios — IFPB
 
-Sistema desktop para acabar com a confusão nas reservas dos laboratórios do IFPB: **5 laboratórios**, turmas de **ensino médio e graduação** e vários professores, todos olhando a mesma agenda.
+Bem-vindo(a)! Este é um sistema desktop para solucionar as reservas dos laboratórios do IFPB: **5 laboratórios**, turmas de **ensino médio e graduação** e vários professores, todos olhando a mesma agenda.
 
 ![Agenda semanal de um laboratório](docs/agenda-semana.png)
 
