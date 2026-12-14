@@ -1,0 +1,13 @@
+# Copie este arquivo para "agendamento.properties" (na mesma pasta do .jar)
+# para escolher onde ficam os dados do sistema.
+#
+# Para vários computadores compartilharem as mesmas reservas, aponte todos
+# para a MESMA pasta de rede. Use barras normais (/), inclusive no Windows.
+#
+# Exemplos:
+#   pasta.dados=//servidor-ifpb/compartilhado/agendamento-labs
+#   pasta.dados=Z:/agendamento-labs
+#   pasta.dados=/mnt/rede/agendamento-labs
+#
+# Sem este arquivo, os dados ficam na subpasta "dados" ao lado do programa.
+pasta.dados=dados

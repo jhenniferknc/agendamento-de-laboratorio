@@ -27,3 +27,9 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+### Agendamento de Laboratório ###
+# dados reais do sistema (reservas, cadastros, backups) — nunca versionar
+dados/
+agendamento.properties
+# saídas do build.sh
+dist/
