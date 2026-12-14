@@ -1,136 +1,87 @@
 package ifpb.edu.br.main.view;
 
-import java.awt.*;
-import javax.swing.*;
-import java.awt.event.ActionListener;
-import java.io.Serializable;
-
 import ifpb.edu.br.main.controller.Controlador;
-import ifpb.edu.br.main.dao.Serializador;
+import ifpb.edu.br.main.dao.ErroPersistencia;
+import ifpb.edu.br.main.service.RegraNegocioException;
 
-public class TelaLogin extends JPanel implements Serializable {
-    private Controlador controlador;
-    private Serializador serializador;
-    private GerenciadorDeTelas gerenciadorDeTelas;
-    private JLabel labelMatricula;
-    private JLabel labelSenha;
-    private JTextField textMatricula;
-    private JPasswordField textSenha;
-    private JButton btnEntrar;
-    private JButton btnCadastrar;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JSeparator;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridBagLayout;
 
-    public TelaLogin(GerenciadorDeTelas gerenciadorDeTelas) {
-        this.gerenciadorDeTelas = gerenciadorDeTelas;
-        controlador = Controlador.getInstance();
-        serializador = new Serializador();
-        System.out.println(controlador);
-        configurar();
+public class TelaLogin extends JPanel {
+    private final GerenciadorDeTelas janela;
+    private final Controlador controlador;
+    private final JTextField campoMatricula = new JTextField(22);
+    private final JPasswordField campoSenha = new JPasswordField(22);
+    private final RotuloErro erro = new RotuloErro(300);
+
+    public TelaLogin(GerenciadorDeTelas janela, Controlador controlador) {
+        super(new GridBagLayout());
+        this.janela = janela;
+        this.controlador = controlador;
+        setBackground(Tema.FUNDO);
+
+        Cartao cartao = new Cartao(new BorderLayout());
+        cartao.setBorder(Tema.margem(32, 36, 32, 36));
+
+        JLabel icone = new JLabel(new ImageIcon(Tema.icone(56)));
+        icone.setHorizontalAlignment(JLabel.LEFT);
+        JLabel titulo = Tema.titulo("Agendamento de Laboratórios", 22);
+        JLabel subtitulo = Tema.textoSuave("IFPB · reserve os laboratórios sem conflitos");
+
+        Botao entrar = Botao.primario("Entrar");
+        Botao criarConta = Botao.link("Criar conta");
+
+        JPanel rodape = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
+        rodape.setOpaque(false);
+        rodape.add(Tema.textoSuave("Ainda não tem cadastro?"));
+        rodape.add(criarConta);
+
+        Formulario form = new Formulario()
+                .adicionar(icone, 0)
+                .adicionar(titulo, 14)
+                .adicionar(subtitulo, 4)
+                .campo("Matrícula (SIAPE)", campoMatricula)
+                .campo("Senha", campoSenha)
+                .adicionar(erro, 10)
+                .adicionar(entrar, 18)
+                .adicionar(new JSeparator(), 22)
+                .adicionar(rodape, 12);
+        cartao.add(form);
+        add(cartao);
+
+        titulo.setFont(Tema.fonte(Font.BOLD, 22));
+        entrar.addActionListener(e -> entrar());
+        campoMatricula.addActionListener(e -> campoSenha.requestFocusInWindow());
+        campoSenha.addActionListener(e -> entrar());
+        criarConta.addActionListener(e -> janela.mostrarCadastro());
     }
 
-    public void configurar() {
-        this.setBackground(new Color(0xFFF8B8D9, true));
-        this.setLayout(new GridBagLayout());
-        GridBagConstraints c = new GridBagConstraints();
-
-        JLabel labelNomeSistema = new JLabel("<html><center> Reservas de Horário<br>para Uso de Laboratório </center></html>");
-        labelNomeSistema.setFont(new Font("Arial", 1, 24));
-        labelNomeSistema.setForeground(new Color(0x9D1888));
-
-        JLabel labelTitulo = new JLabel("LOGIN");
-        labelTitulo.setFont(new Font("Arial", 1, 17));
-
-        labelMatricula = new JLabel("Matrícula:");
-        labelMatricula.setFont(new Font("Arial", 1, 15));
-        textMatricula = new JTextField(20);
-
-        labelSenha = new JLabel("Senha:");
-        labelSenha.setFont(new Font("Arial", 1, 15));
-        textSenha = new JPasswordField(20);
-
-        btnEntrar = new JButton("Entrar");
-        btnEntrar.setFont(new Font("Arial", 1, 13));
-        btnEntrar.setBackground(new Color(0x9D1888));
-        btnEntrar.setForeground(new Color(0xFFFFFF));
-
-        btnCadastrar = new JButton("Cadastrar");
-        btnCadastrar.setFont(new Font("Arial", 1, 13));
-        btnCadastrar.setBackground(new Color(0x9D1888));
-        btnCadastrar.setForeground(new Color(0xFFFFFF));
-
-        //Espaçamento dos componentes
-        c.insets = new Insets(10, 0, 10, 10);
-
-        //Configuração do nome do sistema
-        c.gridx = 0;
-        c.gridy = 0;
-        c.gridwidth = 2;
-        c.anchor = GridBagConstraints.CENTER;
-        this.add(labelNomeSistema, c);
-
-        //Configuração do título Login
-        c.gridy = 1;
-        this.add(labelTitulo, c);
-
-        //Configuração da matrícula
-        c.gridx = 0;
-        c.gridy = 2;
-        c.gridwidth = 1;
-        c.anchor = GridBagConstraints.LINE_END;
-        this.add(labelMatricula, c);
-
-        c.gridx = 1;
-        c.anchor = GridBagConstraints.LINE_START;
-        this.add(textMatricula, c);
-
-        //Configuração da senha
-        c.gridx = 0;
-        c.gridy = 3;
-        c.anchor = GridBagConstraints.LINE_END;
-        this.add(labelSenha, c);
-
-        c.gridx = 1;
-        c.anchor = GridBagConstraints.LINE_START;
-        this.add(textSenha, c);
-
-        //Configuração dos botões
-        c.gridx = 1;
-        c.gridy = 4;
-        c.anchor = GridBagConstraints.LINE_END;
-        this.add(this.btnEntrar, c);
-
-        c.gridx = 0;
-        c.gridy = 4;
-        c.anchor = GridBagConstraints.LINE_END;
-        this.add(btnCadastrar, c);
-
-        btnEntrar.addActionListener(e -> {
-            String matricula = textMatricula.getText().trim();
-            String senha = new String(textSenha.getPassword()).trim();
-
-            if (matricula.isEmpty() || senha.isEmpty()) {
-                JOptionPane.showMessageDialog(null, "Por favor, preencha todos os campos.", "ERRO DE LOGIN", JOptionPane.WARNING_MESSAGE);
-            } else if (controlador.validarLogin(matricula, senha)) {
-                JOptionPane.showMessageDialog(null, "Login realizado com sucesso!");
-                gerenciadorDeTelas.mostrarTela("TelaPrincipal");
-            } else {
-                JOptionPane.showMessageDialog(null, "Matrícula ou senha incorretos.", "ERRO DE LOGIN", JOptionPane.ERROR_MESSAGE);
-            }
-        });
+    public void preparar() {
+        campoSenha.setText("");
+        erro.esconder();
+        SwingUtilities.invokeLater(() -> (campoMatricula.getText().isEmpty() ? campoMatricula : campoSenha)
+                .requestFocusInWindow());
     }
 
-    public String getTextMatricula() {
-        return textMatricula.getText();
-    }
-
-    public String getTextSenha() {
-        return new String(textSenha.getPassword());
-    }
-
-    public void addEntrarListener(ActionListener listener) {
-        btnEntrar.addActionListener(listener);
-    }
-
-    public void addCadastrarListener(ActionListener listener) {
-        btnCadastrar.addActionListener(listener);
+    private void entrar() {
+        try {
+            controlador.entrar(campoMatricula.getText(), new String(campoSenha.getPassword()));
+            campoSenha.setText("");
+            erro.esconder();
+            janela.abrirAgenda();
+        } catch (RegraNegocioException | ErroPersistencia e) {
+            erro.mostrar(e.getMessage());
+            campoSenha.selectAll();
+            campoSenha.requestFocusInWindow();
+        }
     }
 }

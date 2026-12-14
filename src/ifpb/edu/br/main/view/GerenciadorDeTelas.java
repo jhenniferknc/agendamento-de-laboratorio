@@ -1,58 +1,56 @@
 package ifpb.edu.br.main.view;
 
 import ifpb.edu.br.main.controller.Controlador;
-import ifpb.edu.br.main.model.Professor;
 
-import javax.swing.*;
-import java.awt.*;
-import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import java.awt.CardLayout;
+import java.awt.Dimension;
 
-public class GerenciadorDeTelas extends JFrame implements Serializable {
-    private Controlador controlador;
-    private List<Professor> professores;
+public class GerenciadorDeTelas extends JFrame {
+    private final Controlador controlador;
+    private final CardLayout cartoes = new CardLayout();
+    private final JPanel conteudo = new JPanel(cartoes);
+    private final TelaLogin telaLogin;
+    private final TelaCadastro telaCadastro;
     private TelaPrincipal telaPrincipal;
-    private TelaCadastro telaCadastro;
-    private TelaLogin telaLogin;
-    private JPanel painelPrincipal;
-    private CardLayout cardLayout;
 
-    public GerenciadorDeTelas() {
-        controlador = Controlador.getInstance();
-        professores = new ArrayList<>();
+    public GerenciadorDeTelas(Controlador controlador) {
+        super("Agendamento de Laboratórios — IFPB");
+        this.controlador = controlador;
+        setIconImages(Tema.icones());
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setMinimumSize(new Dimension(1000, 660));
+        setSize(1280, 840);
+        setLocationRelativeTo(null);
 
-        cardLayout = new CardLayout();
-        painelPrincipal = new JPanel(cardLayout);
-
-        telaLogin = new TelaLogin(this);
-        telaCadastro = new TelaCadastro(this);
-
-        painelPrincipal.add(telaLogin, "TelaLogin");
-        painelPrincipal.add(telaCadastro, "TelaCadastro");
-
-        telaLogin.addCadastrarListener(e -> cardLayout.show(painelPrincipal, "TelaCadastro"));
-
-        this.setDefaultCloseOperation(EXIT_ON_CLOSE);
-        this.setMinimumSize(new Dimension(800, 600));
-        this.add(painelPrincipal);
-        this.setVisible(true);
-        this.setLocationRelativeTo(null);
-
-        mostrarTela("TelaLogin");
+        telaLogin = new TelaLogin(this, controlador);
+        telaCadastro = new TelaCadastro(this, controlador);
+        conteudo.add(telaLogin, "login");
+        conteudo.add(telaCadastro, "cadastro");
+        setContentPane(conteudo);
+        mostrarLogin();
     }
 
-    public void mostrarTela(String nomeDaTela) {
-        System.out.println("Mostrando tela: " + nomeDaTela);
-        if (nomeDaTela.equals("TelaPrincipal") && telaPrincipal == null) {
-            telaPrincipal = new TelaPrincipal();
-            painelPrincipal.add(telaPrincipal, "TelaPrincipal");
+    public void mostrarLogin() {
+        if (telaPrincipal != null) {
+            telaPrincipal.encerrar();
+            conteudo.remove(telaPrincipal);
+            telaPrincipal = null;
         }
-
-        cardLayout.show(painelPrincipal, nomeDaTela);
+        controlador.sair();
+        telaLogin.preparar();
+        cartoes.show(conteudo, "login");
     }
 
-    public static void main(String[] args) {
-        new GerenciadorDeTelas();
+    public void mostrarCadastro() {
+        telaCadastro.preparar();
+        cartoes.show(conteudo, "cadastro");
+    }
+
+    public void abrirAgenda() {
+        telaPrincipal = new TelaPrincipal(this, controlador);
+        conteudo.add(telaPrincipal, "agenda");
+        cartoes.show(conteudo, "agenda");
     }
 }
